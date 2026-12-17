@@ -1,0 +1,56 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0190s │
+╰─────────────────────╯
+╭─ Top N ────────────────────────────╮
+│ Top: 15                            │
+│ Order By: distance_km ASC, id ASC  │
+│ 15 rows                        0µs │
+╰──────────────────┬─────────────────╯
+╭─ Projection ─────┴─────────────────╮
+│ Projections: id, name_ru, habitat, │
+│              rarity, level,        │
+│              distance_km           │
+│ 94 rows                        0µs │
+╰──────────────────┬─────────────────╯
+╭─ Nested Loop Join ─────────────────╮
+│ Join Type: INNER                   │
+│ Conditions:                        │
+│ dist_m <= CAST(radius_m AS DOUBLE) │
+│ 94 rows                        0µs │
+╰──────────────────┰┰────────────────╯
+                   ┃┠───────────────────────────────╮
+╭─ Projection ─────┚┖────────────────╮  ╭─ Projection ──────────╮
+│ Projections: id, name_ru, habitat, │  │ Projections: radius_m │
+│              rarity, level, dist_m │  │ 1 row             0µs │
+│ 1,224 rows                     0µs │  ╰───────────┬───────────╯
+╰──────────────────┒┎────────────────╯  ╭─ Dummy Scan ──────────╮
+╭─ Hash Join ──────┚┖────────────────╮  │ 1 row             0µs │
+│ Join Type: INNER                   │  ╰───────────────────────╯
+│ Conditions: rarity_id = id         │
+│ 1,224 rows                     0µs │
+╰──────────────────┰┰────────────────╯
+                   ┃┠────────────────────────────────────────────────────────────────╮
+╭─ Hash Join ──────┚┖────────────────╮                                 ╭─ Cross Product ───────────╮
+│ Join Type: INNER                   │                                 │ 1 row                 0µs │
+│ Conditions: habitat_id = id        │                                 ╰─────────────┬─────────────╯
+│ 1,224 rows                     0µs │                                               ├──────────────────────────────────╮
+╰──────────────────┰┰────────────────╯                                 ╭─ Table Scan ┴─────────────╮  ╭─ Projection ────┴────────────────╮
+                   ┃┠─────────────────────────────────╮                │ Table: geo.main.rarity    │  │ Projections: geom                │
+╭─ Table Scan ─────┚┖────────────────╮  ╭─ Table Scan ┴─────────────╮  │ Type: Index Scan          │  │ 1 row                        0µs │
+│ Table: geo.main.record             │  │ Table: geo.main.habitat   │  │ Projections: id, name     │  ╰─────────────────┬────────────────╯
+│ Type: Sequential Scan              │  │ Type: Index Scan          │  │ Filters: name = 'rare'    │  ╭─ Hash Join ─────┴────────────────╮
+│ Projections: habitat_id,           │  │ Projections: id, name     │  │ Row Groups Scanned: 0 / 1 │  │ Join Type: INNER                 │
+│              rarity_id, level, id, │  │ Filters: name = 'forest'  │  │ 1 row                 0µs │  │ Conditions: name = center        │
+│              name_ru, geom         │  │ Row Groups Scanned: 0 / 1 │  ╰───────────────────────────╯  │ 1 row                        0µs │
+│ Filters: level >= 30               │  │ 1 row                 0µs │                                 ╰─────────────────┬────────────────╯
+│ Dynamic Filters: habitat_id = 2,   │  ╰───────────────────────────╯                                                   ├──────────────────────────────╮
+│                  rarity_id = 3     │                                                                ╭─ Table Scan ────┴────────────────╮  ╭─ Projection ────────╮
+│ Row Groups Scanned: 1 / 1          │                                                                │ Table: geo.main.place            │  │ Projections: center │
+│ 1,224 rows                  10.0ms │                                                                │ Type: Index Scan                 │  │ 1 row           0µs │
+╰────────────────────────────────────╯                                                                │ Projections: name, geom          │  ╰──────────┬──────────╯
+                                                                                                      │ Dynamic Filters: name = 'Печора' │  ╭─ Dummy Scan ────────╮
+                                                                                                      │ Row Groups Scanned: 0 / 1        │  │ 1 row           0µs │
+                                                                                                      │ 1 row                        0µs │  ╰─────────────────────╯
+                                                                                                      ╰──────────────────────────────────╯
+

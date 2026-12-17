@@ -1,0 +1,46 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0121s │
+╰─────────────────────╯
+╭─ Projection ─────────────────────────────╮
+│ Projections:                             │
+│ __internal_decompress_string(#0), #1,    │
+│ CAST(#2 AS SMALLINT)                     │
+│ 2,703 rows                           0µs │
+╰─────────────────────┒┎───────────────────╯
+╭─ Order By ──────────┚┖───────────────────╮
+│ Order By: id ASC                         │
+│ 2,703 rows                           0µs │
+╰─────────────────────┒┎───────────────────╯
+╭─ Projection ────────┚┖───────────────────╮
+│ Projections:                             │
+│ __internal_compress_string_uhugeint(#0), │
+│ #1, CAST(#2 AS TINYINT)                  │
+│ 2,703 rows                           0µs │
+╰─────────────────────┒┎───────────────────╯
+╭─ Projection ────────┚┖───────────────────╮
+│ Projections: id, name_ru, level          │
+│ 2,703 rows                           0µs │
+╰─────────────────────┒┎───────────────────╯
+╭─ Nested Loop Join ──┚┖───────────────────╮
+│ Join Type: INNER                         │
+│ Conditions:                              │
+│ lat >= CAST(lat_min AS DOUBLE),          │
+│ lon >= CAST(lon_min AS DOUBLE),          │
+│ lat <= CAST(lat_max AS DOUBLE),          │
+│ lon <= CAST(lon_max AS DOUBLE)           │
+│ 2,703 rows                           0µs │
+╰─────────────────────┰┰───────────────────╯
+                      ┃┠──────────────────────────────────╮
+╭─ Table Scan ────────┚┖───────────────────╮  ╭─ Projection ──────────╮
+│ Table: nogeo.main.record                 │  │ Projections: lon_min, │
+│ Type: Sequential Scan                    │  │              lon_max, │
+│ Projections: lat, lon, id, name_ru,      │  │              lat_min, │
+│              level                       │  │              lat_max  │
+│ Dynamic Filters:                         │  │ 1 row             0µs │
+│ (lat >= 63.45) AND (lat <= 63.7),        │  ╰───────────┬───────────╯
+│ (lon >= 53.55) AND (lon <= 53.85)        │  ╭─ Dummy Scan ──────────╮
+│ Row Groups Scanned: 1 / 1                │  │ 1 row             0µs │
+│ 2,703 rows                        10.0ms │  ╰───────────────────────╯
+╰──────────────────────────────────────────╯
+

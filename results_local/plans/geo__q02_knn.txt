@@ -1,0 +1,37 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0298s │
+╰─────────────────────╯
+╭─ Projection ──────────────╮
+│ Projections: #0, #1, #2   │
+│ 10 rows               0µs │
+╰─────────────┬─────────────╯
+╭─ Top N ─────┴─────────────╮
+│ Top: 10                   │
+│ Order By: #3 ASC, id ASC  │
+│ 10 rows               0µs │
+╰─────────────┒┎────────────╯
+╭─ Projection ┚┖────────────╮
+│ Projections: id, name_ru, │
+│              distance_m,  │
+│              dist_m       │
+│ 50,000 rows           0µs │
+╰─────────────┒┎────────────╯
+╭─ Projection ┚┖────────────╮
+│ Projections: id, name_ru, │
+│              dist_m       │
+│ 50,000 rows        10.0ms │
+╰─────────────┒┎────────────╯
+╭─ Cross Product ───────────╮
+│ 50,000 rows           0µs │
+╰─────────────┰┰────────────╯
+              ┃┠─────────────────────────╮
+╭─ Table Scan ┚┖────────────╮  ╭─ Projection ──────╮
+│ Table: geo.main.record    │  │ Projections: lat, │
+│ Type: Sequential Scan     │  │              lon  │
+│ Projections: id, name_ru, │  │ 1 row         0µs │
+│              geom         │  ╰─────────┬─────────╯
+│ Row Groups Scanned: 1 / 1 │  ╭─ Dummy Scan ──────╮
+│ 50,000 rows        10.0ms │  │ 1 row         0µs │
+╰───────────────────────────╯  ╰───────────────────╯
+

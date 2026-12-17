@@ -1,0 +1,11 @@
+variant=nogeo
+duckdb=2.0.1
+records=50000
+record_element_type=73185
+record_ability=129885
+place=26
+municipality=20
+db_size_bytes=43790336
+geometry_always_xy=n/a
+load_seconds=6.170238
+load_scope=connection, spatial extension (geo), DDL with indexes, CSV import incl. ST_Point population, ANALYZE, close; excludes validation and CSV preparation

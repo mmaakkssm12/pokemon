@@ -1,0 +1,54 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0080s │
+╰─────────────────────╯
+╭─ Top N ────────────────────────────╮
+│ Top: 20                            │
+│ Order By: records DESC, lat0 ASC,  │
+│           lon0 ASC                 │
+│ 20 rows                        0µs │
+╰──────────────────┬─────────────────╯
+╭─ Projection ─────┴─────────────────╮
+│ Projections: lat0, lon0, records   │
+│ 79 rows                        0µs │
+╰──────────────────┬─────────────────╯
+╭─ Projection ─────┴─────────────────╮
+│ Projections: gj,                   │
+│              CAST(cell AS DOUBLE), │
+│              gi, records           │
+│ 79 rows                        0µs │
+╰──────────────────┬─────────────────╯
+╭─ Hash Group By ──┴─────────────────╮
+│ Groups: #0, #1, #2                 │
+│ Aggregates: count_star()           │
+│ 79 rows                        0µs │
+╰──────────────────┒┎────────────────╯
+╭─ Projection ─────┚┖────────────────╮
+│ Projections: gj, gi, cell          │
+│ 50,000 rows                    0µs │
+╰──────────────────┒┎────────────────╯
+╭─ Cross Product ──┚┖────────────────╮
+│ 50,000 rows                    0µs │
+╰──────────────────┰┰────────────────╯
+                   ┃┠─────────────────────────────╮
+╭─ Projection ─────┚┖────────────────╮  ╭─ Projection ──────╮
+│ Projections: gj, gi                │  │ Projections: cell │
+│ 50,000 rows                    0µs │  │ 1 row         0µs │
+╰──────────────────┒┎────────────────╯  ╰─────────┬─────────╯
+╭─ Projection ─────┚┖────────────────╮  ╭─ Dummy Scan ──────╮
+│ Projections: geom,                 │  │ 1 row         0µs │
+│              CAST(cell AS DOUBLE)  │  ╰───────────────────╯
+│ 50,000 rows                    0µs │
+╰──────────────────┒┎────────────────╯
+╭─ Cross Product ──┚┖────────────────╮
+│ 50,000 rows                    0µs │
+╰──────────────────┰┰────────────────╯
+                   ┃┠─────────────────────────────╮
+╭─ Table Scan ─────┚┖────────────────╮  ╭─ Projection ──────╮
+│ Table: geo.main.record             │  │ Projections: cell │
+│ Type: Sequential Scan              │  │ 1 row         0µs │
+│ Projections: geom                  │  ╰─────────┬─────────╯
+│ Row Groups Scanned: 1 / 1          │  ╭─ Dummy Scan ──────╮
+│ 50,000 rows                    0µs │  │ 1 row         0µs │
+╰────────────────────────────────────╯  ╰───────────────────╯
+

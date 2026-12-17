@@ -1,0 +1,79 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0294s │
+╰─────────────────────╯
+╭─ Projection ─────────────────────────────╮
+│ Projections:                             │
+│ __internal_decompress_string(#0), #1     │
+│ 5 rows                               0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Order By ──────────┴────────────────────╮
+│ Order By: records DESC, rarity ASC       │
+│ 5 rows                               0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections:                             │
+│ __internal_compress_string_uhugeint(#0), │
+│ #1                                       │
+│ 5 rows                               0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections:                             │
+│ __internal_decompress_string(#0), #1     │
+│ 5 rows                               0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Hash Group By ─────┴────────────────────╮
+│ Groups: #0                               │
+│ Aggregates: count_star()                 │
+│ 5 rows                               0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections: rarity                      │
+│ 3,882 rows                           0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections:                             │
+│ __internal_compress_string_uhugeint(#0), │
+│ #1, #2                                   │
+│ 3,882 rows                           0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Nested Loop Join ──┴────────────────────╮
+│ Join Type: INNER                         │
+│ Conditions:                              │
+│ dist_m <= CAST(radius_m AS DOUBLE)       │
+│ 3,882 rows                           0µs │
+╰─────────────────────┰┰───────────────────╯
+                      ┃┠──────────────────────────────────╮
+╭─ Projection ────────┚┖───────────────────╮  ╭─ Projection ──────────╮
+│ Projections: rarity, dist_m              │  │ Projections: radius_m │
+│ 50,000 rows                       10.0ms │  │ 1 row             0µs │
+╰─────────────────────┒┎───────────────────╯  ╰───────────┬───────────╯
+╭─ Hash Join ─────────┚┖───────────────────╮  ╭─ Dummy Scan ──────────╮
+│ Join Type: INNER                         │  │ 1 row             0µs │
+│ Conditions: rarity_id = id               │  ╰───────────────────────╯
+│ 50,000 rows                          0µs │
+╰─────────────────────┰┰───────────────────╯
+                      ┃┠────────────────────────────────────╮
+╭─ Table Scan ────────┚┖───────────────────╮  ╭─ Cross Product ───────────╮
+│ Table: geo.main.record                   │  │ 5 rows                0µs │
+│ Type: Sequential Scan                    │  ╰─────────────┬─────────────╯
+│ Projections: rarity_id, geom             │                ├──────────────────────────────────╮
+│ Dynamic Filters:                         │  ╭─ Table Scan ┴─────────────╮  ╭─ Projection ────┴─────────────────╮
+│ optional: rarity_id IN PRF(id)           │  │ Table: geo.main.rarity    │  │ Projections: geom                 │
+│ Row Groups Scanned: 1 / 1                │  │ Type: Sequential Scan     │  │ 1 row                         0µs │
+│ 50,000 rows                       10.0ms │  │ Projections: id, name     │  ╰─────────────────┬─────────────────╯
+╰──────────────────────────────────────────╯  │ Row Groups Scanned: 1 / 1 │  ╭─ Hash Join ─────┴─────────────────╮
+                                              │ 5 rows                0µs │  │ Join Type: INNER                  │
+                                              ╰───────────────────────────╯  │ Conditions: name = center         │
+                                                                             │ 1 row                         0µs │
+                                                                             ╰─────────────────┬─────────────────╯
+                                                                                               ├───────────────────────────────╮
+                                                                             ╭─ Table Scan ────┴─────────────────╮  ╭─ Projection ────────╮
+                                                                             │ Table: geo.main.place             │  │ Projections: center │
+                                                                             │ Type: Index Scan                  │  │ 1 row           0µs │
+                                                                             │ Projections: name, geom           │  ╰──────────┬──────────╯
+                                                                             │ Dynamic Filters: name = 'Воркута' │  ╭─ Dummy Scan ────────╮
+                                                                             │ Row Groups Scanned: 0 / 1         │  │ 1 row           0µs │
+                                                                             │ 1 row                         0µs │  ╰─────────────────────╯
+                                                                             ╰───────────────────────────────────╯
+

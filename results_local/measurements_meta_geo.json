@@ -1,0 +1,22 @@
+{
+  "method": "PREPARE once + EXECUTE, time.perf_counter incl. fetch",
+  "runs": 5,
+  "warmups": 2,
+  "cache_reset": false,
+  "params_inline_before_prepare": true,
+  "query_sha256": {
+    "q01_radius.sql": "dda9487c097d7cf6bf61aa4cc72d4c0d1d75d1512dd44a03f1bb1006ca904953",
+    "q02_knn.sql": "1788ab32d7a7d1bac81d8f8bd4ebdf7251295659522137d645a2b239e9c376ad",
+    "q03_bbox.sql": "86bc0d247fd4ace52b427f84d8adb71beb8ad9e77aeaf078e030a0243546620c",
+    "q04_knn_filter.sql": "55b407b186e4c48ac617bef6e294bc885164af089ad6a5112f888f48d8b8519c",
+    "q05_agg_radius.sql": "a82ae255da2bd3efeee482827ad5ec2e5408a37d79cd96cb30f1ba7e0f0ff464",
+    "q06_nearest_place_lateral.sql": "c22c5c2de6acc6034ffbe86897727c4b552e8bd3983fcd95324e5fb0cf66ad30",
+    "q07_grid.sql": "54e8dca4bee313944032c908003ddc7956047941b0b8abb14499613651e37ed2",
+    "q08_top_places.sql": "494418c1fba70ee7329e941ec892f11daca26594dbbfd4d60dcc80786ab3855e",
+    "q09_municipality_join.sql": "69c5c317285272371febb4f9c8d0382d40873d853b6158632f9d59eed45bda61",
+    "q10_type_radius.sql": "467b948e491b69b0361e288a4f73da717cb1f49ad285e3489b8d13774e3eed82",
+    "q11_within_place.sql": "0eb3e4f766669121f55847aedf2fdf8d43305704328d6085cd1d188c1e31e156",
+    "q12_combined.sql": "886641e29858ec4f1abc418003b691eec1ac867fcdf2be5f395ed98e721fd4c6"
+  },
+  "database": "db\\geo.duckdb"
+}

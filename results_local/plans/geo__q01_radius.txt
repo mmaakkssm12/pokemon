@@ -1,0 +1,59 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0209s │
+╰─────────────────────╯
+╭─ Projection ─────────────────────────────╮
+│ Projections:                             │
+│ __internal_decompress_string(#0), #1,    │
+│ CAST(#2 AS SMALLINT), #3                 │
+│ 2,987 rows                           0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Order By ──────────┴────────────────────╮
+│ Order By: distance_km ASC, id ASC        │
+│ 2,987 rows                           0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections:                             │
+│ __internal_compress_string_uhugeint(#0), │
+│ #1, CAST(#2 AS TINYINT), #3              │
+│ 2,987 rows                           0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections: id, name_ru, level,         │
+│              distance_km                 │
+│ 2,987 rows                           0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Nested Loop Join ──┴────────────────────╮
+│ Join Type: INNER                         │
+│ Conditions:                              │
+│ dist_m <= CAST(radius_m AS DOUBLE)       │
+│ 2,987 rows                           0µs │
+╰─────────────────────┰┰───────────────────╯
+                      ┃┠──────────────────────────────────╮
+╭─ Projection ────────┚┖───────────────────╮  ╭─ Projection ──────────╮
+│ Projections: id, name_ru, level, dist_m  │  │ Projections: radius_m │
+│ 50,000 rows                       10.0ms │  │ 1 row             0µs │
+╰─────────────────────┒┎───────────────────╯  ╰───────────┬───────────╯
+╭─ Cross Product ─────┚┖───────────────────╮  ╭─ Dummy Scan ──────────╮
+│ 50,000 rows                          0µs │  │ 1 row             0µs │
+╰─────────────────────┰┰───────────────────╯  ╰───────────────────────╯
+                      ┃┠─────────────────────────────────────────╮
+╭─ Table Scan ────────┚┖───────────────────╮  ╭─ Projection ─────┴──────────────────╮
+│ Table: geo.main.record                   │  │ Projections: geom                   │
+│ Type: Sequential Scan                    │  │ 1 row                           0µs │
+│ Projections: id, name_ru, level, geom    │  ╰──────────────────┬──────────────────╯
+│ Row Groups Scanned: 1 / 1                │  ╭─ Hash Join ──────┴──────────────────╮
+│ 50,000 rows                       10.0ms │  │ Join Type: INNER                    │
+╰──────────────────────────────────────────╯  │ Conditions: name = center           │
+                                              │ 1 row                           0µs │
+                                              ╰──────────────────┬──────────────────╯
+                                                                 ├────────────────────────────────╮
+                                              ╭─ Table Scan ─────┴──────────────────╮  ╭─ Projection ────────╮
+                                              │ Table: geo.main.place               │  │ Projections: center │
+                                              │ Type: Index Scan                    │  │ 1 row           0µs │
+                                              │ Projections: name, geom             │  ╰──────────┬──────────╯
+                                              │ Dynamic Filters: name = 'Сыктывкар' │  ╭─ Dummy Scan ────────╮
+                                              │ Row Groups Scanned: 0 / 1           │  │ 1 row           0µs │
+                                              │ 1 row                           0µs │  ╰─────────────────────╯
+                                              ╰─────────────────────────────────────╯
+

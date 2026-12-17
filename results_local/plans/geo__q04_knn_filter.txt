@@ -1,0 +1,51 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0285s │
+╰─────────────────────╯
+╭─ Projection ───────────────────╮
+│ Projections: #0, #1, #2, #3    │
+│ 20 rows                    0µs │
+╰────────────────┬───────────────╯
+╭─ Top N ────────┴───────────────╮
+│ Top: 20                        │
+│ Order By: #4 ASC, id ASC       │
+│ 20 rows                    0µs │
+╰────────────────┬───────────────╯
+╭─ Projection ───┴───────────────╮
+│ Projections: id, name_ru,      │
+│              element_type,     │
+│              distance_m,       │
+│              dist_m            │
+│ 4,710 rows                 0µs │
+╰────────────────┬───────────────╯
+╭─ Projection ───┴───────────────╮
+│ Projections: id, name_ru,      │
+│              element_type,     │
+│              dist_m            │
+│ 4,710 rows                 0µs │
+╰────────────────┬───────────────╯
+╭─ Hash Join ────┴───────────────╮
+│ Join Type: INNER               │
+│ Conditions: id = record_id     │
+│ 4,710 rows              10.0ms │
+╰────────────────┰┰──────────────╯
+                 ┃┠─────────────────────────────────────╮
+╭─ Table Scan ───┚┖──────────────╮  ╭─ Hash Join ───────┴──────────────────╮
+│ Table: geo.main.record         │  │ Join Type: INNER                     │
+│ Type: Sequential Scan          │  │ Conditions: element_type_id = id     │
+│ Projections: id, name_ru, geom │  │ 4,710 rows                       0µs │
+│ Dynamic Filters:               │  ╰───────────────────┬──────────────────╯
+│ optional: id IN PRF(record_id) │                      ├─────────────────────────────────────╮
+│ Row Groups Scanned: 1 / 1      │  ╭─ Table Scan ──────┴──────────────────╮  ╭─ Cross Product ──────────────╮
+│ 50,000 rows             10.0ms │  │ Table: geo.main.record_element_type  │  │ 1 row                    0µs │
+╰────────────────────────────────╯  │ Type: Sequential Scan                │  ╰───────────────┬──────────────╯
+                                    │ Projections: record_id,              │                  ├───────────────────────────╮
+                                    │              element_type_id         │  ╭─ Table Scan ──┴──────────────╮  ╭─ Projection ──────╮
+                                    │ Dynamic Filters: element_type_id = 7 │  │ Table: geo.main.element_type │  │ Projections: lat, │
+                                    │ Row Groups Scanned: 1 / 1            │  │ Type: Index Scan             │  │              lon  │
+                                    │ 4,710 rows                       0µs │  │ Projections: id, name        │  │ 1 row         0µs │
+                                    ╰──────────────────────────────────────╯  │ Filters: name = 'Fire'       │  ╰─────────┬─────────╯
+                                                                              │ Row Groups Scanned: 0 / 1    │  ╭─ Dummy Scan ──────╮
+                                                                              │ 1 row                    0µs │  │ 1 row         0µs │
+                                                                              ╰──────────────────────────────╯  ╰───────────────────╯
+

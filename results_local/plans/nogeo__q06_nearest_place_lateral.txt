@@ -1,0 +1,90 @@
+analyzed_plan
+╭─ Summary ──────────╮
+│ Total Time: 0.395s │
+╰────────────────────╯
+╭─ Projection ─────────────────────────────╮
+│ Projections:                             │
+│ __internal_decompress_string(#0), #1,    │
+│ CAST(#2 AS SMALLINT), #3, #4             │
+│ 50,000 rows                          0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Order By ──────────┴────────────────────╮
+│ Order By: id ASC                         │
+│ 50,000 rows                       20.0ms │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections:                             │
+│ __internal_compress_string_uhugeint(#0), │
+│ #1, CAST(#2 AS TINYINT), #3, #4          │
+│ 50,000 rows                          0µs │
+╰─────────────────────┬────────────────────╯
+╭─ Projection ────────┴────────────────────╮
+│ Projections: id, name_ru,                │
+│              nearest_place_id,           │
+│              nearest_place, distance_m   │
+│ 50,000 rows                       10.0ms │
+╰─────────────────────┬────────────────────╯
+╭─ CTE ───────────────┴────────────────────╮
+│ CTE Name: __duckdb_delim_18              │
+│ Table Index: 18                          │
+│ Execution Mode: HYBRID_FANOUT            │
+│ Fanout Mode: DIRECT                      │
+│ Consumers: 1                             │
+│ Direct Consumers: 1                      │
+│ Buffered Consumers: 0                    │
+│ Chunk Storage: NONE                      │
+│ Order Mode: BATCH_INDEX                  │
+│ Materialized Consumers: 1                │
+│ 0 rows                               0µs │
+╰─────────────────────┬────────────────────╯
+                      ├─────────────────────────────────────────────╮
+╭─ Table Scan ────────┴────────────────────╮  ╭─ Projection ────────┴─────────────────────╮
+│ Table: nogeo.main.record                 │  │ Projections: #3, #4, #0, #1, #2           │
+│ Type: Sequential Scan                    │  │ 50,000 rows                           0µs │
+│ Projections: lat, lon, id, name_ru       │  ╰─────────────────────┬─────────────────────╯
+│ Row Groups Scanned: 1 / 1                │  ╭─ Hash Join ─────────┴─────────────────────╮
+│ 50,000 rows                          0µs │  │ Join Type: INNER                          │
+╰──────────────────────────────────────────╯  │ Conditions: lat IS NOT DISTINCT FROM lat, │
+                                              │             lon IS NOT DISTINCT FROM lon  │
+                                              │ 50,000 rows                        20.0ms │
+                                              ╰─────────────────────┬─────────────────────╯
+                                                                    ├──────────────────────────────────╮
+                                              ╭─ Projection ────────┴─────────────────────╮  ╭─ CTE Scan ────────╮
+                                              │ Projections: #0, #1, #2, #3, #4           │  │ CTE Index: 18     │
+                                              │ 50,000 rows                           0µs │  │ 50,000 rows   0µs │
+                                              ╰─────────────────────┬─────────────────────╯  ╰───────────────────╯
+                                              ╭─ Filter ────────────┴─────────────────────╮
+                                              │ Expression: limit_rownum <= 1             │
+                                              │ 50,000 rows                        10.0ms │
+                                              ╰─────────────────────┒┎────────────────────╯
+                                              ╭─ Projection ────────┚┖────────────────────╮
+                                              │ Projections: #0, #1, #2, #3, #4, #5       │
+                                              │ 1,300,000 rows                        0µs │
+                                              ╰─────────────────────┒┎────────────────────╯
+                                              ╭─ Window ────────────┚┖────────────────────╮
+                                              │ Projections: limit_rownum                 │
+                                              │ 1,300,000 rows                      1.17s │
+                                              ╰─────────────────────┒┎────────────────────╯
+                                              ╭─ Projection ────────┚┖────────────────────╮
+                                              │ Projections: id, name, dist_m, lat, lon   │
+                                              │ 1,300,000 rows                    220.0ms │
+                                              ╰─────────────────────┒┎────────────────────╯
+                                              ╭─ Cross Product ─────┚┖────────────────────╮
+                                              │ 1,300,000 rows                        0µs │
+                                              ╰─────────────────────┬─────────────────────╯
+                                                                    ├──────────────────────────────────────╮
+                                              ╭─ Hash Group By ─────┴─────────────────────╮  ╭─ Table Scan ┴─────────────╮
+                                              │ Groups: #0, #1                            │  │ Table: nogeo.main.place   │
+                                              │ 50,000 rows                        10.0ms │  │ Type: Sequential Scan     │
+                                              ╰─────────────────────┬─────────────────────╯  │ Projections: id, name,    │
+                                              ╭─ Projection ────────┴─────────────────────╮  │              lat, lon     │
+                                              │ Projections: #[0.0], #[0.1]               │  │ Row Groups Scanned: 1 / 1 │
+                                              │ 50,000 rows                           0µs │  │ 26 rows               0µs │
+                                              ╰─────────────────────┬─────────────────────╯  ╰───────────────────────────╯
+                                              ╭─ CTE Scan ──────────┴─────────────────────╮
+                                              │ CTE Index: 18                             │
+                                              │ CTE Mode: DIRECT                          │
+                                              │ Consumer: 0                               │
+                                              │ 50,000 rows                           0µs │
+                                              ╰───────────────────────────────────────────╯
+

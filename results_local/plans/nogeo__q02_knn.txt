@@ -1,0 +1,41 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0276s │
+╰─────────────────────╯
+╭─ Projection ───────────────────────╮
+│ Projections: #0, #1, #2            │
+│ 10 rows                        0µs │
+╰──────────────────┬─────────────────╯
+╭─ Top N ──────────┴─────────────────╮
+│ Top: 10                            │
+│ Order By: #3 ASC, id ASC           │
+│ 10 rows                        0µs │
+╰──────────────────┒┎────────────────╯
+╭─ Projection ─────┚┖────────────────╮
+│ Projections: id, name_ru,          │
+│              distance_m, dist_m    │
+│ 50,000 rows                    0µs │
+╰──────────────────┒┎────────────────╯
+╭─ Projection ─────┚┖────────────────╮
+│ Projections: id, name_ru, dist_m   │
+│ 50,000 rows                 10.0ms │
+╰──────────────────┒┎────────────────╯
+╭─ Projection ─────┚┖────────────────╮
+│ Projections: id, name_ru, lat,     │
+│              CAST(qlat AS DOUBLE), │
+│              lon, qlon             │
+│ 50,000 rows                    0µs │
+╰──────────────────┒┎────────────────╯
+╭─ Cross Product ──┚┖────────────────╮
+│ 50,000 rows                    0µs │
+╰──────────────────┰┰────────────────╯
+                   ┃┠──────────────────────────────╮
+╭─ Table Scan ─────┚┖────────────────╮  ╭─ Projection ───────╮
+│ Table: nogeo.main.record           │  │ Projections: qlat, │
+│ Type: Sequential Scan              │  │              qlon  │
+│ Projections: id, name_ru, lat, lon │  │ 1 row          0µs │
+│ Row Groups Scanned: 1 / 1          │  ╰──────────┬─────────╯
+│ 50,000 rows                 10.0ms │  ╭─ Dummy Scan ───────╮
+╰────────────────────────────────────╯  │ 1 row          0µs │
+                                        ╰────────────────────╯
+

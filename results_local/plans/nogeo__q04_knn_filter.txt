@@ -1,0 +1,63 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0285s │
+╰─────────────────────╯
+╭─ Projection ───────────────────╮
+│ Projections: #0, #1, #2, #3    │
+│ 20 rows                    0µs │
+╰────────────────┬───────────────╯
+╭─ Top N ────────┴───────────────╮
+│ Top: 20                        │
+│ Order By: #4 ASC, id ASC       │
+│ 20 rows                    0µs │
+╰────────────────┬───────────────╯
+╭─ Projection ───┴───────────────╮
+│ Projections: id, name_ru,      │
+│              element_type,     │
+│              distance_m,       │
+│              dist_m            │
+│ 4,710 rows                 0µs │
+╰────────────────┬───────────────╯
+╭─ Projection ───┴───────────────╮
+│ Projections: id, name_ru,      │
+│              element_type,     │
+│              dist_m            │
+│ 4,710 rows                 0µs │
+╰────────────────┬───────────────╯
+╭─ Projection ───┴───────────────╮
+│ Projections: id, name_ru,      │
+│              element_type,     │
+│              lat, #6, lon,     │
+│              qlon              │
+│ 4,710 rows                 0µs │
+╰────────────────┬───────────────╯
+╭─ Hash Join ────┴───────────────╮
+│ Join Type: INNER               │
+│ Conditions: id = record_id     │
+│ 4,710 rows              10.0ms │
+╰────────────────┰┰──────────────╯
+                 ┃┠─────────────────────────────────────╮
+╭─ Table Scan ───┚┖──────────────╮  ╭─ Hash Join ───────┴───────────────────╮
+│ Table: nogeo.main.record       │  │ Join Type: INNER                      │
+│ Type: Sequential Scan          │  │ Conditions: element_type_id = id      │
+│ Projections: id, name_ru, lat, │  │ 4,710 rows                        0µs │
+│              lon               │  ╰───────────────────┬───────────────────╯
+│ Dynamic Filters:               │                      ├─────────────────────────────────────────╮
+│ optional: id IN PRF(record_id) │  ╭─ Table Scan ──────┴───────────────────╮  ╭─ Projection ─────┴─────────────────╮
+│ Row Groups Scanned: 1 / 1      │  │ Table: nogeo.main.record_element_type │  │ Projections: #0, #1, #2, #3,       │
+│ 50,000 rows             10.0ms │  │ Type: Sequential Scan                 │  │              CAST(qlat AS DOUBLE)  │
+╰────────────────────────────────╯  │ Projections: record_id,               │  │ 1 row                          0µs │
+                                    │              element_type_id          │  ╰──────────────────┬─────────────────╯
+                                    │ Dynamic Filters: element_type_id = 7  │  ╭─ Cross Product ──┴─────────────────╮
+                                    │ Row Groups Scanned: 1 / 1             │  │ 1 row                          0µs │
+                                    │ 4,710 rows                        0µs │  ╰──────────────────┬─────────────────╯
+                                    ╰───────────────────────────────────────╯                     ├───────────────────────────────╮
+                                                                               ╭─ Table Scan ─────┴─────────────────╮  ╭─ Projection ───────╮
+                                                                               │ Table: nogeo.main.element_type     │  │ Projections: qlat, │
+                                                                               │ Type: Index Scan                   │  │              qlon  │
+                                                                               │ Projections: id, name              │  │ 1 row          0µs │
+                                                                               │ Filters: name = 'Fire'             │  ╰──────────┬─────────╯
+                                                                               │ Row Groups Scanned: 0 / 1          │  ╭─ Dummy Scan ───────╮
+                                                                               │ 1 row                          0µs │  │ 1 row          0µs │
+                                                                               ╰────────────────────────────────────╯  ╰────────────────────╯
+

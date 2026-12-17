@@ -1,0 +1,35 @@
+analyzed_plan
+╭─ Summary ───────────╮
+│ Total Time: 0.0023s │
+╰─────────────────────╯
+╭─ Top N ────────────────────────╮
+│ Top: 10                        │
+│ Order By: records DESC,        │
+│           place ASC            │
+│ 10 rows                    0µs │
+╰────────────────┬───────────────╯
+╭─ Hash Group By ┴───────────────╮
+│ Groups: #0                     │
+│ Aggregates: count_star()       │
+│ 26 rows                    0µs │
+╰────────────────┒┎──────────────╯
+╭─ Projection ───┚┖──────────────╮
+│ Projections: name              │
+│ 50,000 rows                0µs │
+╰────────────────┒┎──────────────╯
+╭─ Hash Join ────┚┖──────────────╮
+│ Join Type: INNER               │
+│ Conditions: place_id = id      │
+│ 50,000 rows                0µs │
+╰────────────────┰┰──────────────╯
+                 ┃┠───────────────────────────────╮
+╭─ Table Scan ───┚┖──────────────╮  ╭─ Table Scan ┴─────────────╮
+│ Table: nogeo.main.record       │  │ Table: nogeo.main.place   │
+│ Type: Sequential Scan          │  │ Type: Sequential Scan     │
+│ Projections: place_id          │  │ Projections: id, name     │
+│ Dynamic Filters:               │  │ Row Groups Scanned: 1 / 1 │
+│ optional: place_id IN PRF(id)  │  │ 26 rows               0µs │
+│ Row Groups Scanned: 1 / 1      │  ╰───────────────────────────╯
+│ 50,000 rows                0µs │
+╰────────────────────────────────╯
+

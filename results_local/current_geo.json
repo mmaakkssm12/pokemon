@@ -1,0 +1,16 @@
+{
+  "variant": "geo",
+  "duckdb": "2.0.1",
+  "records": 50000,
+  "record_element_type": 73185,
+  "record_ability": 129885,
+  "place": 26,
+  "municipality": 20,
+  "db_size_bytes": 37236736,
+  "geometry_always_xy": true,
+  "spatial": {
+    "extension_version": "37bff11aea",
+    "installed": true,
+    "loaded": true
+  }
+}
