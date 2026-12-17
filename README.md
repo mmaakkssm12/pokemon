@@ -222,5 +222,3 @@ geo использует `ST_Distance_Sphere` (сфера R=6371008.7714 м, к�
 - `results/load_<variant>.txt` — время и объём первоначальной загрузки;
 - `results/measurements_meta_<variant>.json` — методика и SHA-256 SQL.
 
-Итоговые таблицы min/median/max и разбор планов — в `ОТЧЁТ.md`; PDF-версия —
-`report.pdf` (пересборка: `python3 tools/md2pdf.py ОТЧЁТ.md report.pdf`).
