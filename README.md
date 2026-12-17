@@ -85,9 +85,10 @@ python generator/generate.py --allow-original-outside
 
 - `--text-source gigachat` — через API GigaChat (ключ `GIGACHAT_AUTH_KEY`
   в `.env`, ответы кэшируются в `data/gigachat_cache.json`); ключ в
-  репозиторий не попадает;
-- `--text-source local` — локальные детерминированные шаблоны (использованы
-  в поставляемом `data/records.csv`, так как ключ API не передавался);
+  репозиторий не попадает. **Использован в поставляемом `data/records.csv`**:
+  все 50 000 текстов (name, name_ru, description) получены через API;
+- `--text-source local` — запасной режим: локальные детерминированные
+  шаблоны (нужен, если ключа API нет);
 - `--text-source auto` (по умолчанию) — gigachat при наличии ключа, иначе local.
 
 Координаты через API не создаются — только программно.
